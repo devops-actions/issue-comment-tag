@@ -13,8 +13,8 @@ jobs:
   build: # make sure build/ci work properly
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
           cache: 'npm'
@@ -25,7 +25,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps: 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       # execute the action locally for testing if anything breaks
       - uses: ./
@@ -59,7 +59,7 @@ jobs:
           URL: ${{ needs.release.outputs.release-url }}
         run: echo "Release $GITHUB_REF_NAME - $RESULT $URL"
 
-      - uses: rajbos-actions/slack@ed1309ab9862e57e9e583e51c7889486b9a00b0f # v2.0.0
+      - uses: rajbos-actions/slack@v2.0.0
         with:
           status: ${{ needs.release.result }}
         env:
