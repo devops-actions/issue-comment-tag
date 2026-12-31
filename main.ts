@@ -1,6 +1,12 @@
 import * as core from '@actions/core'
 import {Octokit} from 'octokit'
 import dotenv from 'dotenv'
+import {
+  DEFAULT_MESSAGE,
+  buildComment,
+  findUntagged,
+  parseTeams
+} from './mentions'
 
 // always import the config
 dotenv.config()
@@ -9,13 +15,14 @@ async function run(): Promise<void> {
   console.log('Starting')
   try {
     const PAT = core.getInput('GITHUB_TOKEN') || process.env.PAT || ''
-    var issue = core.getInput('issue') || process.env.issue || ''
+    let issue = core.getInput('issue') || process.env.issue || ''
     const pr = core.getInput('pr') || process.env.pr || ''
-    const team = core.getInput('team') || process.env.team || ''
+    const teams = parseTeams(core.getInput('team') || process.env.team || '')
+    const message = core.getInput('message') || DEFAULT_MESSAGE
     let repo = core.getInput('repo') || process.env.repo || ''
     let owner = core.getInput('owner') || process.env.owner || ''
     //Retrieve GitHub endpoint so that Octokit can communicate to the correct GitHub instance instead of the default public "api.github.com"
-    let BASE_URL = process.env.GITHUB_API_URL || 'https://api.github.com'
+    const BASE_URL = process.env.GITHUB_API_URL || 'https://api.github.com'
 
     if (!PAT || PAT === '') {
       core.setFailed(
@@ -24,9 +31,9 @@ async function run(): Promise<void> {
       return
     }
 
-    if (team === '') {
+    if (teams.length === 0) {
       core.setFailed(
-        "Parameter 'team' is required. Please provide it, can be a single user as well"
+        "Parameter 'team' is required. Please provide it, can be one or more teams or users"
       )
       return
     }
@@ -51,7 +58,7 @@ async function run(): Promise<void> {
     }
 
     // convert owner/repo to repo if needed
-    if (repo.indexOf('/') > -1) {
+    if (repo.includes('/')) {
       const parts = repo.split('/')
       owner = parts[0]
       repo = parts[1]
@@ -61,7 +68,7 @@ async function run(): Promise<void> {
     }
 
     console.log(
-      `Parameters that we have. Owner: [${owner}], Repo: [${repo}], Issue: [${issue}], team: [${team}] and a token with length: [${PAT.length}]`
+      `Parameters that we have. Owner: [${owner}], Repo: [${repo}], Issue: [${issue}], team: [${teams.join(', ')}] and a token with length: [${PAT.length}]`
     )
     const octokit = new Octokit({auth: PAT, baseUrl: BASE_URL})
     // todo: check if the team / user to tag exists at all
@@ -83,37 +90,35 @@ async function run(): Promise<void> {
       return
     }
 
-    let commentExists = false
     try {
       console.log(
         `Checking all comments on the issue to prevent us adding the comment twice: [${issue}]`
       )
       // todo, figure out pagination:
       const {data: comments} = await octokit.rest.issues.listComments({
-        owner: owner,
-        repo: repo,
+        owner,
+        repo,
         issue_number: +issue
       })
 
       console.log(`Found issue comments: ${comments.length}`)
-      comments.forEach(comment => {
+      for (const comment of comments) {
         console.log(`comment: [${comment.id}] with text [${comment.body}]`)
-        if (comment.body !== undefined) {
-          // search for the @team in all comments
-          if (comment.body.indexOf(`@${team}`) > -1) {
-            commentExists = true
-          }
-        }
-      })
+      }
 
-      if (commentExists) {
+      const untagged = findUntagged(
+        teams,
+        comments.map(comment => comment.body)
+      )
+
+      if (untagged.length === 0) {
         console.log(`Comment exists`)
         return
       } else {
         console.log(`Comment does not exist.`)
         console.log(`Adding comment to the issue`)
 
-        const body = `Tagging @${team} for notifications`
+        const body = buildComment(message, untagged)
         await octokit.rest.issues.createComment({
           owner,
           repo,
