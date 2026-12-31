@@ -8,10 +8,10 @@
       "esbuild": "esbuild main.ts --bundle --outdir=dist --platform=node --external:vscode --external:@vscode/test-electron --external:jest",
       "format": "prettier --write **/*.ts",
       "format-check": "prettier --check **/*.ts",
-      "lint": "eslint src/**/*.ts",
+      "lint": "eslint *.ts",
       "package": "npm run esbuild",
-      "test": "jest --passWithNoTests",
-      "all": "npm run esbuild && npm run test # && npm run lint"
+      "test": "jest",
+      "all": "npm run esbuild && npm run test && npm run lint"
     },
     "repository": {
       "type": "git",

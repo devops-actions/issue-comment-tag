@@ -1,14 +1,18 @@
 # action.yml
 name: 'Issue comment tag'
 author: 'Rob Bos'
-description: 'Tag a team in an issue comment.'
+description: 'Tag one or more users or teams in an issue comment.'
 branding:
   icon : alert-circle
   color: blue
 inputs:
   team:
-    description: 'The tag of the team to mention in the issue comment'
+    description: 'The user or team to mention in the issue comment. Separate several users or teams with commas or new lines. A leading @ is optional'
     required: true
+  message:
+    description: 'The text of the comment. `{teams}` is replaced with the mentions. Without `{teams}`, the mentions are placed in front of the text'
+    required: false
+    default: 'Tagging {teams} for notifications'
   issue:
     description: 'The issue number to create a new comment in'
     required: false
