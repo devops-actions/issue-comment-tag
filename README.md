@@ -31,7 +31,7 @@ The GitHub Apps minimally should have the following permissions:
 A method to retrieve an access token from the App, a good example for an action would be [this action](https://github.com/peter-murray/workflow-application-token-action).
 
 ``` yaml
-  - uses: devops-actions/issue-comment-tag@v1.0.0
+  - uses: devops-actions/issue-comment-tag@v1.1.0
     with:
       team: < insert team or user name >
       issue: ${{ github.event.issue.number }}
@@ -53,7 +53,7 @@ jobs:
   tag-a-user:
     runs-on: ubuntu-latest
     steps: 
-      - uses: devops-actions/issue-comment-tag@v1.0.0
+      - uses: devops-actions/issue-comment-tag@v1.1.0
         name: Tag a user or team in an issue comment
         with: 
           issue: ${{ github.event.issue.number }}
@@ -71,7 +71,7 @@ permissions:
 ```
 
 ## Tagging several users or teams
-> **Note:** this section describes features that are not in `v1.0.0`. You need the first release after `v1.0.0` to use several users or teams, a leading `@`, or the `message` input.
+> **Note:** you need `v1.1.0` or later to use several users or teams, a leading `@`, or the `message` input.
 
 Separate the names in the `team` input with commas or new lines. A leading `@` is optional. The action posts one comment that tags everyone who has not been mentioned yet:
 
