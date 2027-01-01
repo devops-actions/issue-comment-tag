@@ -31,7 +31,7 @@ The GitHub Apps minimally should have the following permissions:
 A method to retrieve an access token from the App, a good example for an action would be [this action](https://github.com/peter-murray/workflow-application-token-action).
 
 ``` yaml
-  - uses: devops-actions/issue-comment-tag@v1.1.0
+  - uses: devops-actions/issue-comment-tag@v1.1.1
     with:
       team: < insert team or user name >
       issue: ${{ github.event.issue.number }}
@@ -53,7 +53,7 @@ jobs:
   tag-a-user:
     runs-on: ubuntu-latest
     steps: 
-      - uses: devops-actions/issue-comment-tag@v1.1.0
+      - uses: devops-actions/issue-comment-tag@v1.1.1
         name: Tag a user or team in an issue comment
         with: 
           issue: ${{ github.event.issue.number }}
