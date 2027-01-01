@@ -5,7 +5,7 @@ Tag one or more users or teams in an issue comment
 
 Sometimes you want to tag a team or multiple persons when an issue (or something else) is created. This action will help you do that by tagging them in an issue by making a comment that tags them.
 
-The action only tags users and teams that have not been mentioned in an earlier comment yet. If all of them have been mentioned, it does not add a comment.
+The action only tags users and teams that have not been mentioned in an earlier comment yet. If all of them have been mentioned, it does not add a comment. All comments on the issue are checked, also on issues with many comments.
 
 # Usage:
 
