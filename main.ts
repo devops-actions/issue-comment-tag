@@ -94,22 +94,34 @@ async function run(): Promise<void> {
       console.log(
         `Checking all comments on the issue to prevent us adding the comment twice: [${issue}]`
       )
-      // todo, figure out pagination:
-      const {data: comments} = await octokit.rest.issues.listComments({
-        owner,
-        repo,
-        issue_number: +issue
-      })
-
-      console.log(`Found issue comments: ${comments.length}`)
-      for (const comment of comments) {
-        console.log(`comment: [${comment.id}] with text [${comment.body}]`)
-      }
-
-      const untagged = findUntagged(
-        teams,
-        comments.map(comment => comment.body)
+      const pages = octokit.paginate.iterator(
+        octokit.rest.issues.listComments,
+        {
+          owner,
+          repo,
+          issue_number: +issue,
+          per_page: 100
+        }
       )
+
+      let untagged = teams
+      let count = 0
+      for await (const {data: comments} of pages) {
+        count += comments.length
+        for (const comment of comments) {
+          console.log(`comment: [${comment.id}] with text [${comment.body}]`)
+        }
+
+        untagged = findUntagged(
+          untagged,
+          comments.map(comment => comment.body)
+        )
+        if (untagged.length === 0) {
+          // everyone is tagged already, no need to read the other pages
+          break
+        }
+      }
+      console.log(`Checked issue comments: ${count}`)
 
       if (untagged.length === 0) {
         console.log(`Comment exists`)
